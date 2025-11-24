@@ -1,0 +1,53 @@
+
+services:
+
+  backend:
+    build: ./backend
+    container_name: automation_backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    ports:
+      - "8000:8000"
+    environment:
+      # FastAPI will use this to connect to database
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - db
+      - redis
+    volumes:
+      - ./backend:/app  # enables live reload when editing
+
+  worker:
+    build: ./backend
+    container_name: automation_worker
+    command: celery -A worker.celery_app.celery worker --loglevel=info -Q workflows
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/postgres
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - backend
+      - db
+      - redis
+    volumes:
+      - ./backend:/app
+
+  db:
+    image: postgres:15
+    container_name: automation_db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: automation_redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  db_data:

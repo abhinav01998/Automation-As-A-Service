@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+sqlalchemy
+alembic
+psycopg2-binary
+pydantic
+python-jose
+passlib[bcrypt]
+celery[redis]
+redis
+httpx
+aiohttp
+python-dotenv
